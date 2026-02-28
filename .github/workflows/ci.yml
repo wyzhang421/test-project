@@ -1,0 +1,40 @@
+# ============================================
+# GitHub Actions Workflow 文件
+# 放在 .github/workflows/ 目录下，GitHub 会自动识别
+# ============================================
+
+# 1) name: 这个 workflow 的名字，会显示在 GitHub 的 Actions 页面
+name: Run Tests
+
+# 2) on: 什么时候触发？这里设置了两种情况：
+on:
+  push:           # 当你 push 代码到这些分支时触发
+    branches: [main]
+  pull_request:   # 当你开 PR 到这些分支时触发
+    branches: [main]
+
+# 3) jobs: 要做哪些工作？可以定义多个 job，它们默认并行跑
+jobs:
+  test:                          # job 的 ID，随便取名
+    name: Run Python Tests       # 显示在 UI 上的名字
+    runs-on: ubuntu-latest       # 在什么机器上跑（GitHub 免费提供的虚拟机）
+
+    # 4) steps: 这个 job 里要执行的步骤，按顺序执行
+    steps:
+      # 步骤1: 把你的代码 checkout 到虚拟机上
+      - name: Checkout code
+        uses: actions/checkout@v4    # 使用官方提供的 action
+
+      # 步骤2: 安装 Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 步骤3: 安装依赖
+      - name: Install dependencies
+        run: pip install pytest       # run = 直接跑 shell 命令
+
+      # 步骤4: 跑测试！
+      - name: Run tests
+        run: pytest test_math_utils.py -v
